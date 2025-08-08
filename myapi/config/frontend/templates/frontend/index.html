@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Postlar</title>
+</head>
+<body>
+    <h1>Postlar ro‘yxati</h1>
+
+    <ul id="post-list"></ul>
+
+    <h2>Yangi post qo‘shish</h2>
+    <form id="post-form">
+        <input type="text" id="title" placeholder="Sarlavha" required><br>
+        <textarea id="content" placeholder="Kontent" rows="4" required></textarea><br>
+        <button type="submit">Yuborish</button>
+    </form>
+
+    <script>
+        const apiUrl = 'http://127.0.0.1:8000/api/posts/';
+
+        function loadPosts() {
+            fetch(apiUrl)
+                .then(res => res.json())
+                .then(data => {
+                    console.log("KELGAN DATA:", data); // ← TO‘G‘RI JOYGA QO‘YILDI
+                    const list = document.getElementById('post-list');
+                    list.innerHTML = '';
+                    data.forEach(post => {
+                        const li = document.createElement('li');
+                        li.textContent = `${post.title}: ${post.content}`;
+                        list.appendChild(li);
+                    });
+                });
+        }
+
+        document.getElementById('post-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ title, content })
+            })
+            .then(res => res.json())
+            .then(() => {
+                loadPosts();
+                document.getElementById('title').value = '';
+                document.getElementById('content').value = '';
+            });
+        });
+
+        loadPosts();
+    </script>
+</body>
+</html>
